@@ -81,11 +81,18 @@ const programsData = {
   },
 }
 
-export default function ProgramDetailPage({ params }: { params: { slug: string } }) {
-  const program = programsData[params.slug as keyof typeof programsData]
+export async function generateStaticParams() {
+  return Object.keys(programsData).map((slug) => ({
+    slug,
+  }));
+}
+
+export default async function ProgramDetailPage({params,}: {params: Promise<{ slug: string }>}) {
+  const { slug } = await params;  // ← Important: await here
+  const program = programsData[slug as keyof typeof programsData];
 
   if (!program) {
-    notFound()
+    notFound();
   }
 
   return (
